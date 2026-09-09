@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Movidesk - interações automáticas
 // @namespace    http://tampermonkey.net/
-// @version      1.2.4
+// @version      2.0.0
 // @description  Ferramenta para automação de mensagens de atendimento.
 // @match        *://*.movidesk.com/*
 // @updateURL    https://raw.githubusercontent.com/WevessonMadson/userscripts/main/md-script-int-auto.user.js
@@ -10,6 +10,9 @@
 
 (function() {
     'use strict';
+
+    let reconhecimentoVoz = null;
+    let gravandoVoz = false;
 
     // =========================
     // 📌 CONFIG / CONSTANTES
@@ -189,15 +192,149 @@ As avaliações são classificadas da seguinte forma:
                 porta = porta.trim() == "" ? "9016" : porta;
 
                 escreveMensagem(mensagens[respostaMenu].replace("{IP}", ip).replace("{PORTA}", porta));
-            } else escreveMensagem(mensagens[respostaMenu]); 
-        }   
+            } else escreveMensagem(mensagens[respostaMenu]);
+        }
+    }
 
+    function alternarGravacaoVoz() {
+        const SpeechRecognition =
+              window.SpeechRecognition || window.webkitSpeechRecognition;
 
+        if (!SpeechRecognition) {
+            alert("Seu navegador não suporta reconhecimento de voz.");
+            return;
+        }
+
+        if (gravandoVoz) {
+            console.log("🛑 Parando reconhecimento...");
+            gravandoVoz = false;
+
+            if (reconhecimentoVoz) {
+                reconhecimentoVoz.stop();
+            }
+
+            return;
+        }
+
+        reconhecimentoVoz = new SpeechRecognition();
+
+        reconhecimentoVoz.lang = 'pt-BR';
+        reconhecimentoVoz.continuous = true;
+        reconhecimentoVoz.interimResults = true;
+
+        reconhecimentoVoz.onstart = function() {
+            gravandoVoz = true;
+            console.log("🎙️ Reconhecimento de voz iniciado");
+        };
+
+        reconhecimentoVoz.onaudiostart = function() {
+            console.log("🎤 Microfone começou a captar áudio");
+        };
+
+        reconhecimentoVoz.onspeechstart = function() {
+            console.log("🗣️ Fala detectada");
+        };
+
+        reconhecimentoVoz.onresult = function(event) {
+            console.log("📥 RESULTADO RECEBIDO:", event);
+
+            let textoFinal = "";
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const resultado = event.results[i];
+
+                console.log(
+                    "Resultado:",
+                    resultado[0].transcript,
+                    "Final:",
+                    resultado.isFinal
+                );
+
+                if (resultado.isFinal) {
+                    textoFinal += resultado[0].transcript + " ";
+                }
+            }
+
+            textoFinal = textoFinal.trim();
+
+            if (textoFinal) {
+                const textoTratado = tratarTranscricao(textoFinal);
+
+                console.log("📝 Texto original:", textoFinal);
+                console.log("✨ Texto tratado:", textoTratado);
+
+                escreveMensagem(textoTratado);
+            }
+        };
+
+        reconhecimentoVoz.onerror = function(event) {
+            console.error("❌ ERRO:", event.error);
+            console.error("Detalhes:", event);
+
+            gravandoVoz = false;
+
+            if (event.error === "not-allowed") {
+                alert("Permissão para usar o microfone foi negada.");
+            }
+
+            if (event.error === "no-speech") {
+                console.log("⚠️ Nenhuma fala foi detectada.");
+            }
+        };
+
+        reconhecimentoVoz.onend = function() {
+            console.log("🎙️ Reconhecimento de voz encerrado");
+            gravandoVoz = false;
+        };
+
+        console.log("▶️ Iniciando reconhecimento...");
+
+        reconhecimentoVoz.start();
     }
 
     // =========================
     // 🛠️ HELPERS
     // =========================
+
+    function tratarTranscricao(texto) {
+        return texto
+        // Vírgula
+            .replace(/\bvírgula\b/gi, ",")
+            .replace(/\bvirgula\b/gi, ",")
+
+        // Ponto final
+            .replace(/\bponto final\b/gi, ".")
+            .replace(/\bponto\b/gi, ".")
+
+        // Interrogação
+            .replace(/\binterrogação\b/gi, "?")
+            .replace(/\binterrogacao\b/gi, "?")
+
+        // Exclamação
+            .replace(/\bexclamação\b/gi, "!")
+            .replace(/\bexclamacao\b/gi, "!")
+
+        // Dois pontos
+            .replace(/\bdois pontos\b/gi, ":")
+
+        // Ponto e vírgula
+            .replace(/\bponto e vírgula\b/gi, ";")
+            .replace(/\bponto e virgula\b/gi, ";")
+
+        // Quebra de linha
+            .replace(/\bquebra de linha\b/gi, "\n")
+
+        // Remove espaços antes da pontuação
+            .replace(/\s+([,.!?;:])/g, "$1")
+
+        // Garante espaço depois da pontuação quando necessário
+            .replace(/([,.!?;:])([^\s])/g, "$1 $2")
+
+        // Remove espaços duplicados
+            .replace(/[ \t]+/g, " ")
+
+            .trim();
+    }
 
     function horaAtual() {
         const agora = new Date();
