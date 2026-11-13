@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Movidesk - interações automáticas
 // @namespace    http://tampermonkey.net/
-// @version      2.1.0
+// @version      2.1.2
 // @description  Ferramenta para automação de mensagens de atendimento.
 // @match        *://*.movidesk.com/*
 // @updateURL    https://raw.githubusercontent.com/WevessonMadson/userscripts/main/md-script-int-auto.user.js
@@ -142,17 +142,17 @@ As avaliações são classificadas da seguinte forma:
         let linkIsl = "Se não tiver o ISL, pode baixar o ISL através do link: <a hfref='https://account.islonline.net/start/ISLLightClient' target='_blank'>https://account.islonline.net/start/ISLLightClient</a>";
 
         const mensagens = {
-            "1": "SERVIDOR DE APLICAÇÕES (onde fica o concentrador)",
-            "2": "SERVIDOR DE BANCO DE DADOS",
-            "3": "SERVICE MANAGER",
-            "4": "PDV",
-            "5": "COMPUTADOR"
+            "1": ["SERVIDOR DE APLICAÇÕES (onde fica o concentrador)", "SERVIDORES DE APLICAÇÕES (onde ficam os concentradores)"],
+            "2": ["SERVIDOR DE BANCO DE DADOS", "SERVIDORES DE BANCO DE DADOS"],
+            "3": ["SERVICE MANAGER", "SERVICE MANAGERS"],
+            "4": ["PDV", "PDVs"],
+            "5": ["COMPUTADOR", "COMPUTADORES"]
         }
 
         if(isl.includes(",")) {
-            escreveMensagem(`<strong>ISLs:\n ${isl.replaceAll(",", "\n")}</strong>\ncoloca estes códigos ISLs nos <strong>${mensagens[computador]}</strong>\n${linkIsl}`);
+            escreveMensagem(`<strong>ISLs:\n ${isl.replaceAll(",", "\n")}</strong>\ncoloca estes códigos ISLs nos <strong>${mensagens[computador][1]}</strong>\n${linkIsl}`);
         } else {
-            escreveMensagem(`<strong>ISL: ${isl}</strong>\ncoloca este código ISL no <strong>${mensagens[computador]}</strong>\n${linkIsl}`);
+            escreveMensagem(`<strong>ISL: ${isl}</strong>\ncoloca este código ISL no <strong>${mensagens[computador][0]}</strong>\n${linkIsl}`);
         }
     }
 
