@@ -5,8 +5,8 @@
 // @version      1.1.1
 // @description  Ferramenta para automação de mensagens de atendimento no Zonki.
 // @match        *://app.zonki.io/*
-// @updateURL    https://raw.githubusercontent.com/WevessonMadson/userscripts/main/int-auto.user.js
-// @downloadURL  https://raw.githubusercontent.com/WevessonMadson/userscripts/main/int-auto.user.js
+// @updateURL    https://https://raw.githubusercontent.com/WevessonMadson/userscripts/refs/heads/main/int-auto.js
+// @downloadURL  https://https://raw.githubusercontent.com/WevessonMadson/userscripts/refs/heads/main/int-auto.js
 // ==/UserScript==
 
 (function() {
