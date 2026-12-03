@@ -1,8 +1,7 @@
-
 // ==UserScript==
 // @name         Zonki - interações automáticas
 // @namespace    http://tampermonkey.net/
-// @version      1.1.1
+// @version      2.1.0
 // @description  Ferramenta para automação de mensagens de atendimento no Zonki.
 // @match        *://app.zonki.io/*
 // @updateURL    https://raw.githubusercontent.com/WevessonMadson/userscripts/main/int-auto.js
@@ -151,7 +150,7 @@ Caso queira, fique à vontade para deixar um comentário com sugestões, observa
 
         if(!computador) return;
 
-        const linkIsl = "Se não tiver o ISL, pode baixar o ISL através do link: https://account.islonline.net/start/ISLLightClient";
+        const linkIsl = "Se não tiver o ISL, pode baixar o ISL através do link:\n https://account.islonline.net/start/ISLLightClient";
 
         const mensagens = {
             "1": ["SERVIDOR DE APLICAÇÕES (onde fica o concentrador)", "SERVIDORES DE APLICAÇÕES (onde ficam os concentradores)"],
@@ -246,41 +245,29 @@ Caso queira, fique à vontade para deixar um comentário com sugestões, observa
     // ÁREA DE TRANSFERÊNCIA
     // =========================
 
-    async function escreveMensagem(mensagem) {
-        try {
-            // Método principal: Clipboard API
-            await navigator.clipboard.writeText(mensagem);
+    async function escreveMensagem(texto, delayMs = 50) {
+	let textarea = document.querySelector('textarea')
+	textarea.focus();
 
-            console.log("[Zonki] Mensagem copiada para a área de transferência.");
+  for (const char of texto) {
+    textarea.dispatchEvent(new KeyboardEvent('keydown', { key: char, bubbles: true }));
+    textarea.dispatchEvent(new KeyboardEvent('keypress', { key: char, bubbles: true }));
 
-            alert("Mensagem copiada com sucesso!\n\nAgora é só pressionar Ctrl + V no chat.");
+    // Insere na posição atual do cursor (ou substitui seleção)
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    textarea.setRangeText(char, start, end, 'end');
 
-        } catch (erro) {
-            console.warn("[Zonki] Clipboard API falhou. Tentando método alternativo...", erro);
+    textarea.dispatchEvent(new InputEvent('input', {
+      data: char,
+      inputType: 'insertText',
+      bubbles: true
+    }));
 
-            // Método alternativo
-            const campoTemporario = document.createElement("textarea");
+    textarea.dispatchEvent(new KeyboardEvent('keyup', { key: char, bubbles: true }));
+  }
 
-            campoTemporario.value = mensagem;
-            campoTemporario.style.position = "fixed";
-            campoTemporario.style.opacity = "0";
-            campoTemporario.style.left = "-9999px";
-
-            document.body.appendChild(campoTemporario);
-
-            campoTemporario.focus();
-            campoTemporario.select();
-
-            const sucesso = document.execCommand("copy");
-
-            document.body.removeChild(campoTemporario);
-
-            if (sucesso) {
-                alert("Mensagem copiada com sucesso!\n\nAgora é só pressionar Ctrl + V no chat.");
-            } else {
-                alert("Não foi possível copiar a mensagem automaticamente.");
-            }
-        }
-    }
+  textarea.dispatchEvent(new Event('change', { bubbles: true }));
+}
 
 })();
