@@ -18,3 +18,6 @@ https://github.com/WevessonMadson/userscripts/raw/refs/heads/main/md-nao-avaliad
 
 Deixar o chat full screen
 https://github.com/WevessonMadson/userscripts/raw/refs/heads/main/md-fullscreen.user.js
+
+Interações automáticas no Zonki
+https://github.com/WevessonMadson/userscripts/raw/refs/heads/main/zonki-int-auto.user.js
